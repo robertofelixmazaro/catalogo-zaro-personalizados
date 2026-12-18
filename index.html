@@ -177,7 +177,9 @@
   .proj .ptipo{color:#ffb27a;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
   .proj h3{font-size:23px;font-weight:800;color:#fff}
   .proj p{margin:0;color:#c9d6ea;line-height:1.5;font-size:15.5px}
-  .proj a.plink{margin-top:auto;padding-top:10px;color:#ffb27a;font-weight:800}
+  .proj a.plink{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:13px 18px;border-radius:12px;background:var(--orange);color:#fff;font-weight:800;font-size:16px;text-align:center}
+  .proj a.plink:hover{background:var(--orange-d)}
+  .proj a.plink:focus-visible{outline:3px solid #fff;outline-offset:2px}
   .proc-grid{display:grid;gap:12px;position:relative;z-index:1}
   @media(min-width:700px){.proc-grid{grid-template-columns:repeat(2,1fr)}}
   @media(min-width:1000px){.proc-grid{grid-template-columns:repeat(4,1fr)}}
@@ -367,7 +369,7 @@
     <p class="tec-sub-p">Marketing, tecnologia e IA trabalhando juntos no mesmo projeto.</p>
     <div class="comp-chips" id="tec-competencias"></div>
     <h3 class="tec-sub">Projetos</h3>
-    <p class="tec-sub-p">Trabalhos e frentes já desenvolvidos para negócios locais e para a própria Zaro.</p>
+    <p class="tec-sub-p">Trabalhos e frentes já desenvolvidos para negócios locais e para a própria Zaro. Toque em <strong>Conhecer o projeto</strong> para abrir o site de cada cliente em uma nova aba.</p>
     <div class="proj-grid" id="grid-projetos"></div>
     <h3 class="tec-sub">Como funciona</h3>
     <p class="tec-sub-p">Sem pacote engessado: primeiro a gente entende o problema, depois monta a solução do tamanho do seu negócio.</p>
@@ -518,7 +520,7 @@
         <div id="lista-edit-servicos"></div>
         <div class="acard">
           <h3>Projetos do portfólio</h3>
-          <p class="hint">Projetos mostrados na seção Tecnologia. O link é opcional: se preencher, aparece “Ver projeto” no cartão.</p>
+          <p class="hint">Projetos mostrados na seção Tecnologia. O link é opcional: se preencher, aparece o botão “Conhecer o projeto” no cartão, abrindo o link em nova aba. Sem link, o botão não aparece.</p>
           <button type="button" class="abtn abtn-green" id="add-projeto">+ Projeto novo</button>
         </div>
         <div id="lista-edit-projetos"></div>
@@ -657,7 +659,7 @@
       {id:"cp3",cat:"copos",nome:"Taças personalizadas",desc:"Para festa e brinde, com nome, tema ou logotipo.",preco:"Sob orçamento",obs:"conforme modelo e quantidade",img:null,mediaId:null,ativo:true}
     ]);
     var tecnologia={
-      visivel:true,
+      visivel:true,linksProjetosAplicados:true,
       titulo:"Tecnologia para sua empresa",
       subtitulo:"Google Meu Negócio, sites e aplicativos sob medida, redes sociais profissionais, tráfego pago, automação e IA — montados de acordo com o seu negócio, do jeitinho da sua identidade visual.",
       frase:"Quem é encontrado, é chamado.",
@@ -684,19 +686,21 @@
          detalhes:["Automação de atendimento e mensagens","Integrações entre sistemas e planilhas","Assistentes e fluxos com IA para o dia a dia","Organização de leads que chegam pelo WhatsApp","Desenvolvimento assistido por IA, com revisão humana","Soluções SaaS para vender como produto"]}
       ],
       projetos:[
-        {id:"pj1",nome:"VC Climatizações",tipo:"Site institucional",ativo:true,img:null,mediaId:null,link:"",
+        {id:"pj1",nome:"VC Climatizações",tipo:"Site institucional",ativo:true,img:null,mediaId:null,link:"https://www.vcclimatizacoes.com.br",
          desc:"Site institucional para empresa de climatização, apresentando serviços e levando o cliente para o contato."},
-        {id:"pj2",nome:"Caetano Barber",tipo:"Website para negócio local",ativo:true,img:null,mediaId:null,link:"",
+        {id:"pj2",nome:"Caetano Barber",tipo:"Website para negócio local",ativo:true,img:null,mediaId:null,link:"https://caetanobarber.com.br",
          desc:"Website para negócio local: presença digital da barbearia para ser encontrada e chamada pelos clientes."},
-        {id:"pj3",nome:"Zaro Sistemas",tipo:"SaaS e automação",ativo:true,img:null,mediaId:null,link:"",
+        {id:"pj3",nome:"Zaro Sistemas",tipo:"SaaS e automação",ativo:true,img:null,mediaId:null,link:"https://www.zarosistemas.com.br",
          desc:"Frente de tecnologia da Zaro: sistemas, automações e soluções digitais para micro e pequenas empresas."},
-        {id:"pj4",nome:"Vision Client Hub",tipo:"Sistema web de gestão de clientes",ativo:true,img:null,mediaId:null,link:"",
+        {id:"pj4",nome:"Vision Client Hub",tipo:"Sistema web de gestão de clientes",ativo:true,img:null,mediaId:null,link:"https://vision-client-hub-75at.bolt.host/",
          desc:"Sistema web para organizar clientes e atendimentos da agência em um só lugar."},
-        {id:"pj5",nome:"Zaro Personalizados",tipo:"Catálogo digital",ativo:true,img:null,mediaId:null,link:"#chaveiros",
+        {id:"pj5",nome:"Zaro Personalizados",tipo:"Catálogo digital",ativo:true,img:null,mediaId:null,link:"https://zaro-catalog-craft.lovable.app/",
          desc:"Este catálogo: produtos com foto e preço, pedido direto no WhatsApp e painel para o lojista editar tudo."},
-        {id:"pj6",nome:"Paulista Auto Service",tipo:"Landing page com SEO local",ativo:true,img:null,mediaId:null,link:"",
+        {id:"pj8",nome:"Zaro Personalizados — Gestão",tipo:"Gestão do catálogo",ativo:true,img:null,mediaId:null,link:"https://www.zarosistemas.com.br/t/zaro-personalizados",
+         desc:"Painel de gestão do catálogo da Zaro Personalizados, para editar produtos, fotos e preços."},
+        {id:"pj6",nome:"Paulista Auto Service",tipo:"Landing page com SEO local",ativo:true,img:null,mediaId:null,link:"https://mecanica-paulista.lovable.app/",
          desc:"Landing page com SEO local pensada para conversão: o cliente encontra no Google e chama no WhatsApp."},
-        {id:"pj7",nome:"Simmi.St Studio Automotivo",tipo:"Website e catálogo de serviços",ativo:true,img:null,mediaId:null,link:"",
+        {id:"pj7",nome:"Simmi.St Studio Automotivo",tipo:"Website e catálogo de serviços",ativo:true,img:null,mediaId:null,link:"https://simmiststudio.lovable.app/",
          desc:"Website de marketing local com catálogo de serviços para estúdio automotivo."}
       ],
       processo:[
@@ -726,6 +730,20 @@
     };
   }
 
+  /* Aparelhos com edições salvas de antes dos links: preenche os links dos projetos
+     padrão que estiverem vazios e inclui o cartão de gestão, uma única vez. */
+  function aplicarLinksProjetos(tec){
+    if(!tec||tec.linksProjetosAplicados||!Array.isArray(tec.projetos))return;
+    var padrao=estadoPadrao().tecnologia.projetos;
+    tec.projetos.forEach(function(p){
+      var d=padrao.filter(function(x){return x.id===p.id;})[0];
+      if(d&&d.link&&(!p.link||!String(p.link).trim()||p.link==="#chaveiros"))p.link=d.link;});
+    if(!tec.projetos.some(function(p){return p.id==="pj8";})){
+      var gestao=padrao.filter(function(x){return x.id==="pj8";})[0];
+      var i=tec.projetos.map(function(p){return p.id;}).indexOf("pj5");
+      if(gestao){if(i>-1)tec.projetos.splice(i+1,0,gestao);else tec.projetos.push(gestao);}}
+    tec.linksProjetosAplicados=true;}
+
   var estado;
   try{var salvo=localStorage.getItem(LS_STATE);estado=salvo?JSON.parse(salvo):estadoPadrao();
     if(!estado||!estado.site||!Array.isArray(estado.produtos))estado=estadoPadrao();
@@ -735,6 +753,7 @@
     estado.tecnologia=estadoPadrao().tecnologia;}
   if(!Array.isArray(estado.tecnologia.processo))estado.tecnologia.processo=estadoPadrao().tecnologia.processo;
   if(!Array.isArray(estado.tecnologia.competencias))estado.tecnologia.competencias=estadoPadrao().tecnologia.competencias;
+  aplicarLinksProjetos(estado.tecnologia);
   if(estado.site.subtitulo==="Chaveiros 3D para revenda, brindes para empresas, etiquetas, peças 3D, copos, taças e canecas com a sua arte, seu nome ou sua marca. Escolha no catálogo e peça o orçamento direto no WhatsApp."){
     estado.site.subtitulo=estadoPadrao().site.subtitulo;}
 
@@ -889,7 +908,13 @@
       .filter(function(p){return p.ativo;}).map(function(p){var src=srcDe(p);
         var foto=src?'<div class="ph"><img loading="lazy" src="'+esc(src)+'" alt="'+esc(p.nome)+'"></div>'
           :'<div class="ph"><div class="ph-empty">'+esc((p.nome||"Z").charAt(0).toUpperCase())+"</div></div>";
-        var link=p.link?'<a class="plink" href="'+esc(p.link)+'"'+(p.link.charAt(0)==="#"?"":' target="_blank" rel="noopener"')+">Ver projeto →</a>":"";
+        var bruto=String(p.link||"").trim(),href="";
+        if(/^#[A-Za-z0-9_-]+$/.test(bruto))href=bruto;
+        else if(/^https?:\/\//i.test(bruto))href=bruto;
+        else if(/^[^\s]+\.[^\s]+$/.test(bruto))href="https://"+bruto;
+        var externo=href&&href.charAt(0)!=="#";
+        var link=href?'<a class="plink" href="'+esc(href)+'"'+(externo?' target="_blank" rel="noopener"':"")+
+          ' aria-label="Conhecer o projeto '+esc(p.nome)+(externo?" (abre em nova aba)":"")+'">Conhecer o projeto</a>':"";
         return '<article class="proj">'+foto+'<div class="pbody2">'+
           (p.tipo?'<span class="ptipo">'+esc(p.tipo)+"</span>":"")+
           "<h3>"+esc(p.nome)+"</h3>"+
@@ -1134,7 +1159,8 @@
         ICONE_OPCOES.map(function(o){
           return '<option value="'+o[0]+'"'+(item[campo.k]===o[0]?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+
         "</select></div>";
-    return '<div class="field"><label>'+esc(campo.label)+'</label><input type="text" data-campo="'+campo.k+
+    return '<div class="field"><label>'+esc(campo.label)+'</label><input type="text"'+
+      (campo.tipo==="url"?' inputmode="url" autocapitalize="off" spellcheck="false"':"")+' data-campo="'+campo.k+
       '" value="'+esc(v)+'"'+(campo.placeholder?' placeholder="'+esc(campo.placeholder)+'"':"")+"></div>";}
   function editorLista(elId,arr,opts){
     var lista=document.getElementById(elId);
@@ -1201,7 +1227,7 @@
       vazio:"Nenhum projeto. Toque em “+ Projeto novo”.",reRender:renderEditTecnologia,
       campos:[{k:"nome",label:"Nome do projeto"},{k:"tipo",label:"Tipo (ex.: Site institucional)"},
         {k:"desc",label:"Descrição",tipo:"textarea"},
-        {k:"link",label:"Link do projeto (opcional)",placeholder:"https://… ou #chaveiros"}]});
+        {k:"link",tipo:"url",label:"Link do projeto — botão “Conhecer o projeto” (opcional)",placeholder:"https://www.exemplo.com.br"}]});
     editorLista("lista-edit-processo",tec.processo,{rotulo:"Passo",foto:false,
       vazio:"Nenhum passo. Toque em “+ Passo novo”.",reRender:renderEditTecnologia,
       campos:[{k:"nome",label:"Título do passo"},{k:"desc",label:"Texto do passo",tipo:"textarea"}]});}
@@ -1355,8 +1381,10 @@
     if(v.indexOf("assets/")===0&&v.indexOf("..")===-1)return v;
     return null;}
   function linkSeguro(v){
-    if(typeof v!=="string"||!v)return "";
+    if(typeof v!=="string")return "";
+    v=v.trim();if(!v)return "";
     if(/^https?:\/\//i.test(v)||/^#[A-Za-z0-9_-]+$/.test(v))return v;
+    if(/^[^\s]+\.[^\s]+$/.test(v))return "https://"+v;
     return "";}
   function listaTextos(v){
     return Array.isArray(v)?v.filter(function(x){return typeof x==="string";})
@@ -1366,7 +1394,7 @@
     if(!t||typeof t!=="object"||!Array.isArray(t.servicos)||!Array.isArray(t.projetos))
       return estadoPadrao().tecnologia;
     return {
-      visivel:t.visivel!==false,
+      visivel:t.visivel!==false,linksProjetosAplicados:t.linksProjetosAplicados===true,
       titulo:textoSeguro(t.titulo),subtitulo:textoSeguro(t.subtitulo),
       frase:textoSeguro(t.frase),intro:textoSeguro(t.intro),
       competencias:listaTextos(t.competencias),
@@ -1458,6 +1486,7 @@
             Object.keys(mediaCache).forEach(function(k){URL.revokeObjectURL(mediaCache[k]);});
             mediaCache={};
             estado=backup.estado;
+            aplicarLinksProjetos(estado.tecnologia);
             salvar(false);
             return carregarMidias();
           }).then(function(){
