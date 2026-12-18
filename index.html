@@ -450,7 +450,7 @@
   <div id="admin-painel" style="display:none">
     <div class="admin-head"><div class="wrap">
       <div><h2>Painel do catálogo</h2>
-      <p>Edições salvas <strong>neste aparelho</strong> (celular ou computador onde você está). Elas não aparecem automaticamente em outro aparelho nem para os clientes.</p></div>
+      <p>Edições salvas <strong>neste aparelho</strong> (celular ou computador onde você está). Elas não aparecem automaticamente em outro aparelho nem para os clientes. Você continua conectado aqui ao atualizar a página; só pede login de novo se tocar em <strong>Sair</strong>.</p></div>
       <div class="admin-actions">
         <button type="button" class="abtn abtn-orange" id="ver-catalogo">Ver catálogo</button>
         <button type="button" class="abtn abtn-ghost" id="sair">Sair</button>
@@ -640,7 +640,7 @@
 <script>
 (function(){
   "use strict";
-  var LS_STATE="zaroCatalogoEstadoV1", LS_CRED="zaroCatalogoLoginV1";
+  var LS_STATE="zaroCatalogoEstadoV1", LS_CRED="zaroCatalogoLoginV1", LS_SESSAO="zaroCatalogoSessaoV1";
   var CATS={chaveiros:"Chaveiros 3D",etiquetas:"Etiquetas e folhinhas",brindes:"Brindes p/ empresas",pecas:"Peças 3D",copos:"Copos, taças e canecas"};
   function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -1029,21 +1029,54 @@
     h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
     return (h2>>>0).toString(16)+(h1>>>0).toString(16);}
   function credSalva(){try{return JSON.parse(localStorage.getItem(LS_CRED)||"null");}catch(e){return null;}}
-  var logado=false,admin=document.getElementById("admin");
+  /* Sessão do lojista neste aparelho: guarda só o estado "conectado",
+     se o painel estava aberto e em qual aba — nunca a senha. Assim,
+     atualizar/recarregar a página mantém o lojista conectado e de volta
+     no painel, na mesma aba. Só pede login de novo depois de tocar em
+     Sair (que apaga esta sessão). */
+  function sessaoSalva(){try{return JSON.parse(localStorage.getItem(LS_SESSAO)||"null");}catch(e){return null;}}
+  function limparSessao(){try{localStorage.removeItem(LS_SESSAO);}catch(e){}}
+  var ABAS_PAINEL=["capa","produtos","tecnologia","fotos","videos","ajustes"];
+  function abaAtualPainel(){
+    var ativa=document.querySelector(".tab.active");
+    var nome=ativa?ativa.getAttribute("data-tab"):"capa";
+    return ABAS_PAINEL.indexOf(nome)>=0?nome:"capa";}
+  function ativarAbaPainel(nome){
+    if(ABAS_PAINEL.indexOf(nome)<0)nome="capa";
+    document.querySelectorAll(".tab").forEach(function(t){
+      t.classList.toggle("active",t.getAttribute("data-tab")===nome);});
+    document.querySelectorAll(".panel").forEach(function(p){
+      p.classList.toggle("active",p.id==="panel-"+nome);});}
+  function registrarSessao(painelAberto){
+    if(!logado)return;
+    try{localStorage.setItem(LS_SESSAO,JSON.stringify(
+      {conectado:true,painelAberto:!!painelAberto,aba:abaAtualPainel()}));}catch(e){}}
+  var sessaoInicial=sessaoSalva();
+  var logado=!!(credSalva()&&sessaoInicial&&sessaoInicial.conectado);
+  if(!logado&&sessaoInicial)limparSessao();
+  var admin=document.getElementById("admin");
   function abrirAdmin(){
     admin.classList.add("open");document.body.classList.add("locked");admin.scrollTop=0;
-    if(logado){mostrarPainel();return;}
+    if(logado){
+      var sessao=sessaoSalva();
+      if(sessao)ativarAbaPainel(sessao.aba);
+      mostrarPainel();registrarSessao(true);return;}
     document.getElementById("admin-painel").style.display="none";
     document.getElementById("admin-login").style.display="grid";
     var primeiro=!credSalva();
     document.getElementById("login-titulo").textContent=primeiro?"Criar seu acesso":"Área do lojista";
     document.getElementById("login-texto").textContent=primeiro
       ?"Primeiro acesso neste aparelho: crie um usuário e uma senha para entrar no painel. Eles ficam salvos só aqui — em outro celular ou computador, você cria o acesso de novo e o catálogo começa do padrão."
-      :"Entre com seu usuário e senha para editar o catálogo neste aparelho. As edições ficam salvas aqui.";
+      :"Entre com seu usuário e senha para editar o catálogo neste aparelho. Depois de entrar, você continua conectado aqui ao atualizar a página — só pede login de novo se tocar em Sair.";
     document.getElementById("login-pass2-wrap").style.display=primeiro?"":"none";
     document.getElementById("login-btn").textContent=primeiro?"Criar acesso e entrar":"Entrar";
     document.getElementById("login-erro").classList.remove("show");}
-  function fecharAdmin(){admin.classList.remove("open");document.body.classList.remove("locked");renderTudo();}
+  function fecharAdmin(){
+    /* Ver o catálogo não desloga: a sessão continua salva neste aparelho,
+       só registra que o painel ficou fechado, para recarregar na vitrine
+       e voltar ao painel sem pedir login. */
+    if(logado)registrarSessao(false);
+    admin.classList.remove("open");document.body.classList.remove("locked");renderTudo();}
   document.getElementById("abrir-admin").addEventListener("click",abrirAdmin);
   document.getElementById("login-voltar").addEventListener("click",fecharAdmin);
   document.getElementById("login-form").addEventListener("submit",function(e){
@@ -1060,12 +1093,18 @@
       if(pass!==pass2)return falhar("As senhas não conferem. Digite a mesma senha nos dois campos.");
       try{localStorage.setItem(LS_CRED,JSON.stringify({user:user,hash:hashSenha(user+":"+pass)}));}
       catch(err){return falhar("Não deu para salvar o acesso neste aparelho (armazenamento cheio ou bloqueado).");}
-      logado=true;mostrarPainel();toast("Acesso criado neste aparelho ✓");
+      logado=true;registrarSessao(true);
+      document.getElementById("login-pass").value="";
+      document.getElementById("login-pass2").value="";
+      mostrarPainel();toast("Acesso criado neste aparelho ✓");
     }else{
-      if(user===cred.user&&hashSenha(user+":"+pass)===cred.hash){logado=true;mostrarPainel();}
+      if(user===cred.user&&hashSenha(user+":"+pass)===cred.hash){
+        logado=true;registrarSessao(true);
+        document.getElementById("login-pass").value="";
+        mostrarPainel();}
       else falhar("Usuário ou senha incorretos neste aparelho.");
     }});
-  function sair(){logado=false;fecharAdmin();toast("Você saiu do painel.");}
+  function sair(){logado=false;limparSessao();fecharAdmin();toast("Você saiu do painel. Na próxima vez, é só entrar com login e senha.");}
   document.getElementById("sair").addEventListener("click",sair);
   document.getElementById("sair-2").addEventListener("click",sair);
   document.getElementById("ver-catalogo").addEventListener("click",fecharAdmin);
@@ -1077,6 +1116,7 @@
       document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("active");});
       tab.classList.add("active");
       document.getElementById("panel-"+tab.getAttribute("data-tab")).classList.add("active");
+      registrarSessao(true);
       admin.scrollTop=0;});});
   function mostrarPainel(){
     document.getElementById("admin-login").style.display="none";
@@ -1644,7 +1684,13 @@
     if(modalCb)modalCb();modalCb=null;});
 
   renderTudo();
-  carregarMidias().then(renderTudo);
+  /* Se o lojista estava no painel quando a página foi atualizada ou
+     recarregada, reabre direto no painel, na mesma aba, sem pedir login. */
+  var sessaoAoAbrir=sessaoSalva();
+  if(logado&&sessaoAoAbrir&&sessaoAoAbrir.painelAberto)abrirAdmin();
+  carregarMidias().then(function(){
+    renderTudo();
+    if(logado&&admin.classList.contains("open"))mostrarPainel();});
 })();
 </script>
 <script>
