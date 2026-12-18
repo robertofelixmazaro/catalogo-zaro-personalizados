@@ -207,6 +207,14 @@
   .modal-card h3{font-size:26px;color:var(--navy);margin-bottom:8px}
   .modal-card p{color:var(--muted);line-height:1.55;margin:0 0 18px}
   .modal-card .row .abtn{flex:1}
+  .sync-steps{margin:0 0 16px;padding-left:22px;color:var(--ink);line-height:1.6;font-size:15.5px}
+  .sync-steps li{margin:5px 0}
+  .sync-status{display:none;border-radius:12px;padding:12px 14px;margin:14px 0 0;font-weight:700;line-height:1.5}
+  .sync-status.show{display:block}
+  .sync-status.ok{background:#e2f5e9;color:var(--green-d)}
+  .sync-status.erro{background:#fde8e8;color:var(--red)}
+  .sync-status.info{background:#eef2f7;color:var(--navy)}
+  .abtn[disabled]{opacity:.55;cursor:wait}
   @media(max-width:560px){.hero-inner{padding-bottom:92px}.wa-float{min-height:52px;padding:12px 17px;font-size:15.5px}}
   @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.toast{transition:none}}
 </style>
@@ -424,6 +432,23 @@
         <div class="empty" id="videos-vazio-admin">Nenhum vídeo ainda. Adicione o primeiro vídeo de trabalho.</div>
       </div>
       <div class="panel" id="panel-ajustes">
+        <div class="acard">
+          <h3>Sincronizar aparelhos</h3>
+          <p class="hint">Leve suas edições do computador para o celular (ou o contrário) com um arquivo. Vai tudo junto: capa, WhatsApp, produtos, fotos e vídeos. Sua senha <strong>não</strong> vai no arquivo.</p>
+          <ol class="sync-steps">
+            <li>Edite o catálogo num aparelho.</li>
+            <li>Toque em <strong>Exportar minhas edições</strong> e baixe o arquivo.</li>
+            <li>Mande o arquivo para você mesmo no WhatsApp.</li>
+            <li>No outro aparelho, abra o painel aqui e toque em <strong>Importar edições</strong>, escolhendo esse arquivo.</li>
+          </ol>
+          <div class="row">
+            <button type="button" class="abtn abtn-orange" id="exportar-edicoes">⬇ Exportar minhas edições</button>
+            <label class="upload-btn" for="importar-arquivo" id="importar-rotulo">⬆ Importar edições</label>
+            <input class="file-hidden" type="file" id="importar-arquivo" accept="application/json,.json">
+          </div>
+          <p class="sync-status" id="sync-status" role="status" aria-live="polite"></p>
+          <p class="hint" style="margin:14px 0 0">Ao importar, as edições daquele aparelho são substituídas pelas do arquivo. Se tiver vídeos, o arquivo pode ficar grande.</p>
+        </div>
         <div class="acard">
           <h3>Ajustes</h3>
           <p class="hint" id="uso-armazenamento">Armazenamento deste aparelho: verificando…</p>
@@ -785,7 +810,7 @@
     if(!itens.length){lista.innerHTML='<div class="empty show">Nenhum produto nesta categoria. Toque em “+ Produto novo”.</div>';return;}
     lista.innerHTML=itens.map(function(p){var src=srcDe(p);
       var foto=src?'<img src="'+esc(src)+'" alt="">':'<div class="ph-empty">'+esc((p.nome||"Z").charAt(0).toUpperCase())+"</div>";
-      return '<div class="prod-edit'+(p.ativo?"":" off")+'" data-id="'+p.id+'">'+
+      return '<div class="prod-edit'+(p.ativo?"":" off")+'" data-id="'+esc(p.id)+'">'+
         '<div class="prod-top">'+foto+
           '<div class="meta"><span class="cat">'+esc(CATS[p.cat])+"</span><b>"+esc(p.nome)+"</b></div>"+
           '<button type="button" class="toggle '+(p.ativo?"on":"off")+'" data-acao="toggle">'+(p.ativo?"✓ Na vitrine":"Oculto")+"</button></div>"+
@@ -839,7 +864,7 @@
   function renderEditFotos(){
     var grid=document.getElementById("lista-edit-fotos");
     grid.innerHTML=estado.galeria.map(function(g){var src=srcDe(g);if(!src)return "";
-      return '<div class="media-item" data-id="'+g.id+'"><img src="'+esc(src)+'" alt="">'+
+      return '<div class="media-item" data-id="'+esc(g.id)+'"><img src="'+esc(src)+'" alt="">'+
         '<div class="mbody"><button type="button" class="abtn abtn-red" data-acao="remover">Remover foto</button></div></div>';}).join("");
     grid.querySelectorAll(".media-item").forEach(function(item){
       var id=item.getAttribute("data-id");
@@ -865,7 +890,7 @@
     var grid=document.getElementById("lista-edit-videos");
     document.getElementById("videos-vazio-admin").classList.toggle("show",estado.videos.length===0);
     grid.innerHTML=estado.videos.map(function(v){var src=v.mediaId&&mediaCache[v.mediaId];
-      return '<div class="media-item" data-id="'+v.id+'">'+
+      return '<div class="media-item" data-id="'+esc(v.id)+'">'+
         (src?'<video controls playsinline preload="metadata" src="'+src+'"></video>':"")+
         '<div class="mbody"><input type="text" data-campo="titulo" value="'+esc(v.titulo||"")+'" placeholder="Título do vídeo" aria-label="Título do vídeo">'+
         '<button type="button" class="abtn abtn-red" data-acao="remover">Remover vídeo</button></div></div>';}).join("");
@@ -878,6 +903,165 @@
         if(v.mediaId)idbDel(v.mediaId);
         estado.videos=estado.videos.filter(function(x){return x.id!==id;});
         salvar(true);renderVideos();renderEditVideos();toast("Vídeo removido.");});});}
+
+  /* ---- Exportar / importar edições (sincronizar na mão) ---- */
+  function syncStatus(msg,tipo){
+    var el=document.getElementById("sync-status");
+    el.textContent=msg;el.className="sync-status show "+(tipo||"info");}
+  function syncOcupado(ocupado){
+    document.getElementById("exportar-edicoes").disabled=ocupado;
+    document.getElementById("importar-arquivo").disabled=ocupado;
+    document.getElementById("importar-rotulo").style.opacity=ocupado?".55":"";}
+  function blobParaDataUrl(blob){return new Promise(function(resolve,reject){
+    var leitor=new FileReader();
+    leitor.onload=function(){resolve(leitor.result);};
+    leitor.onerror=function(){reject(leitor.error);};
+    leitor.readAsDataURL(blob);});}
+  function dataUrlParaBlob(dataUrl){
+    var partes=String(dataUrl).split(",");
+    if(partes.length<2||partes[0].indexOf("data:")!==0)throw new Error("midia invalida");
+    var mime=(partes[0].match(/data:([^;]*)/)||[])[1]||"application/octet-stream";
+    var binario=atob(partes.slice(1).join(","));
+    var bytes=new Uint8Array(binario.length);
+    for(var i=0;i<binario.length;i++)bytes[i]=binario.charCodeAt(i);
+    return new Blob([bytes],{type:mime});}
+  function dataHojeArquivo(){
+    var d=new Date(),mes=("0"+(d.getMonth()+1)).slice(-2),dia=("0"+d.getDate()).slice(-2);
+    return d.getFullYear()+"-"+mes+"-"+dia;}
+
+  document.getElementById("exportar-edicoes").addEventListener("click",function(){
+    syncOcupado(true);
+    syncStatus("Preparando o arquivo com suas edições, fotos e vídeos…","info");
+    var ids=todosMediaIds().filter(function(id,i,arr){return arr.indexOf(id)===i;});
+    var midias={},faltando=0;
+    var cadeia=Promise.resolve();
+    ids.forEach(function(id){cadeia=cadeia.then(function(){
+      return idbGet(id).then(function(blob){
+        if(!blob){faltando++;return;}
+        return blobParaDataUrl(blob).then(function(dataUrl){midias[id]=dataUrl;});});});});
+    cadeia.then(function(){
+      var backup={
+        app:"zaro-catalogo",
+        tipo:"backup-edicoes",
+        versao:1,
+        exportadoEm:new Date().toISOString(),
+        estado:JSON.parse(JSON.stringify(estado)),
+        midias:midias
+      };
+      var arquivo=new Blob([JSON.stringify(backup)],{type:"application/json"});
+      var url=URL.createObjectURL(arquivo);
+      var a=document.createElement("a");
+      a.href=url;a.download="zaro-catalogo-backup-"+dataHojeArquivo()+".json";
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url);},4000);
+      var mb=(arquivo.size/1048576).toFixed(1).replace(".",",");
+      syncStatus("Arquivo exportado ("+mb+" MB) ✓ Agora mande ele para você mesmo no WhatsApp e importe no outro aparelho."+
+        (faltando?" Atenção: "+faltando+" foto/vídeo não foi encontrado neste aparelho e ficou de fora.":""),"ok");
+      toast("Edições exportadas ✓");
+    }).catch(function(){
+      syncStatus("Não deu para exportar. Tente de novo; se tiver vídeos muito grandes, apague algum vídeo antigo e tente outra vez.","erro");
+    }).then(function(){syncOcupado(false);});
+  });
+
+  function textoSeguro(v){return typeof v==="string"?v:"";}
+  function idSeguro(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(v)?v:null;}
+  function imgSegura(v){
+    if(typeof v!=="string"||!v)return null;
+    if(v.indexOf("assets/")===0&&v.indexOf("..")===-1)return v;
+    return null;}
+  function normalizarBackup(dados){
+    if(!dados||typeof dados!=="object")return null;
+    if(dados.app!=="zaro-catalogo"||dados.tipo!=="backup-edicoes")return null;
+    var e=dados.estado;
+    if(!e||typeof e!=="object"||!e.site||typeof e.site!=="object")return null;
+    if(!Array.isArray(e.produtos)||!Array.isArray(e.galeria)||!Array.isArray(e.videos))return null;
+    var midias=(dados.midias&&typeof dados.midias==="object"&&!Array.isArray(dados.midias))?dados.midias:{};
+    var novo={
+      site:{
+        titulo:textoSeguro(e.site.titulo),
+        subtitulo:textoSeguro(e.site.subtitulo),
+        bannerMediaId:idSeguro(e.site.bannerMediaId),
+        logoMediaId:idSeguro(e.site.logoMediaId),
+        whatsapp:textoSeguro(e.site.whatsapp).replace(/\D/g,"")
+      },
+      produtos:e.produtos.filter(function(p){return p&&typeof p==="object"&&CATS[p.cat];}).map(function(p){
+        return {id:idSeguro(p.id)||uid(),cat:p.cat,nome:textoSeguro(p.nome)||"Produto",
+          desc:textoSeguro(p.desc),preco:textoSeguro(p.preco),obs:textoSeguro(p.obs),
+          img:imgSegura(p.img),mediaId:idSeguro(p.mediaId),ativo:p.ativo!==false};}),
+      galeria:e.galeria.filter(function(g){return g&&typeof g==="object";}).map(function(g){
+        return {id:idSeguro(g.id)||uid(),img:imgSegura(g.img),mediaId:idSeguro(g.mediaId),
+          alt:textoSeguro(g.alt)||"Foto de trabalho da Zaro",wide:g.wide===true};}),
+      videos:e.videos.filter(function(v){return v&&typeof v==="object"&&idSeguro(v.mediaId);}).map(function(v){
+        return {id:idSeguro(v.id)||uid(),mediaId:v.mediaId,titulo:textoSeguro(v.titulo)};})
+    };
+    /* Só aceita mídia embutida em base64 (data:) */
+    var midiasOk={};
+    Object.keys(midias).forEach(function(id){
+      if(idSeguro(id)&&typeof midias[id]==="string"&&midias[id].indexOf("data:")===0)midiasOk[id]=midias[id];});
+    return {estado:novo,midias:midiasOk,exportadoEm:textoSeguro(dados.exportadoEm)};
+  }
+
+  document.getElementById("importar-arquivo").addEventListener("change",function(e){
+    var file=e.target.files[0];e.target.value="";if(!file)return;
+    syncOcupado(true);
+    syncStatus("Lendo o arquivo…","info");
+    var leitor=new FileReader();
+    leitor.onerror=function(){syncOcupado(false);
+      syncStatus("Não deu para ler esse arquivo. Escolha o arquivo exportado do catálogo (termina em .json).","erro");};
+    leitor.onload=function(){
+      var dados=null;
+      try{dados=JSON.parse(leitor.result);}catch(err){dados=null;}
+      var backup=normalizarBackup(dados);
+      if(!backup){syncOcupado(false);
+        syncStatus("Esse arquivo não é um backup do catálogo Zaro. Exporte as edições no outro aparelho e escolha o arquivo zaro-catalogo-backup-….json.","erro");
+        return;}
+      var quando="";
+      if(backup.exportadoEm){
+        var d=new Date(backup.exportadoEm);
+        if(!isNaN(d.getTime()))quando=" Exportado em "+d.toLocaleDateString("pt-BR")+" às "+
+          d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+".";}
+      confirmar("Importar edições?",
+        "As edições deste aparelho serão substituídas pelas do arquivo: "+
+        backup.estado.produtos.length+" produtos, "+backup.estado.galeria.length+" fotos na galeria e "+
+        backup.estado.videos.length+" vídeos."+quando+" Seu usuário e senha deste aparelho continuam os mesmos.",
+        function(){
+          syncStatus("Importando… colocando produtos, fotos e vídeos neste aparelho.","info");
+          /* Decodifica tudo antes de apagar o que já existe aqui */
+          var blobs={};
+          try{
+            Object.keys(backup.midias).forEach(function(id){blobs[id]=dataUrlParaBlob(backup.midias[id]);});
+          }catch(err){syncOcupado(false);
+            syncStatus("O arquivo está danificado (alguma foto ou vídeo não abriu). Exporte de novo no outro aparelho e tente outra vez.","erro");
+            return;}
+          idbClear().then(function(){
+            var cadeia=Promise.resolve();
+            Object.keys(blobs).forEach(function(id){cadeia=cadeia.then(function(){return idbPut(id,blobs[id]);});});
+            return cadeia;
+          }).then(function(){
+            Object.keys(mediaCache).forEach(function(k){URL.revokeObjectURL(mediaCache[k]);});
+            mediaCache={};
+            estado=backup.estado;
+            salvar(false);
+            return carregarMidias();
+          }).then(function(){
+            renderTudo();mostrarPainel();atualizarUso();
+            syncStatus("Edições importadas ✓ Este aparelho agora está igual ao outro. Toque em “Ver catálogo” para conferir.","ok");
+            toast("Edições importadas ✓");
+          }).catch(function(){
+            syncStatus("Não deu para concluir a importação: o armazenamento deste aparelho pode estar cheio. Apague vídeos antigos aqui e tente de novo.","erro");
+          }).then(function(){syncOcupado(false);});
+        });
+      /* Se cancelar no modal, libera os botões */
+      var liberar=setInterval(function(){
+        if(!document.getElementById("modal").classList.contains("open")){
+          clearInterval(liberar);
+          if(document.getElementById("sync-status").textContent==="Lendo o arquivo…"){
+            syncOcupado(false);
+            syncStatus("Importação cancelada. Nada foi alterado neste aparelho.","info");}
+        }},400);
+    };
+    leitor.readAsText(file);
+  });
 
   function atualizarUso(){
     var el=document.getElementById("uso-armazenamento");
