@@ -238,6 +238,7 @@
   .file-hidden{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
   .prod-edit{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#fbfcfe}
   .prod-edit.off{opacity:.62}
+  .prod-edit.recem-duplicado{outline:3px solid var(--orange);outline-offset:2px;background:#fff7ef}
   .prod-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
   .prod-top img,.prod-top .ph-empty{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none;font-size:36px}
   .prod-top .meta{flex:1;min-width:0}
@@ -494,7 +495,7 @@
       <div class="panel" id="panel-produtos">
         <div class="acard">
           <h3>Produtos</h3>
-          <p class="hint">Edite nome, preço e foto real de cada produto. Deixe o preço como “Sob orçamento” quando o valor variar. Ocultar tira o produto da vitrine sem apagar, e <strong>↑ Subir / ↓ Descer</strong> muda a ordem dentro da categoria.</p>
+          <p class="hint">Edite nome, preço e foto real de cada produto. Deixe o preço como “Sob orçamento” quando o valor variar. Ocultar tira o produto da vitrine sem apagar, <strong>↑ Subir / ↓ Descer</strong> muda a ordem dentro da categoria, e <strong>Duplicar produto</strong> cria uma cópia logo abaixo, com foto e tudo, para você só mudar as características.</p>
           <div class="row">
             <div class="grow field" style="margin:0"><label for="filtro-cat">Categoria</label>
               <select id="filtro-cat">
@@ -1150,6 +1151,7 @@
           '<button type="button" class="abtn abtn-light" data-acao="descer">↓ Descer</button>'+
           '<label class="upload-btn">Subir foto real<input class="file-hidden" type="file" accept="image/*" data-acao="foto"></label>'+
           (p.mediaId?'<button type="button" class="abtn abtn-light" data-acao="tirar-foto">Tirar foto enviada</button>':"")+
+          '<button type="button" class="abtn abtn-orange" data-acao="duplicar">Duplicar produto</button>'+
           '<button type="button" class="abtn abtn-red" data-acao="excluir">Excluir produto</button></div></div>';}).join("");
     lista.querySelectorAll(".prod-edit").forEach(function(card){
       var id=card.getAttribute("data-id");
@@ -1181,6 +1183,40 @@
       if(tirar)tirar.addEventListener("click",function(){
         if(p.mediaId)idbDel(p.mediaId);p.mediaId=null;
         salvar(true);renderProdutos();renderEditProdutos();});
+      card.querySelector('[data-acao="duplicar"]').addEventListener("click",function(){
+        var botao=this;
+        botao.disabled=true;botao.textContent="Duplicando…";
+        /* Cópia completa: mesma categoria e foto. Produto padrão guarda o
+           caminho da foto em img (o id novo não está em FOTOS_PADRAO) e foto
+           enviada pelo painel é copiada como arquivo novo no IndexedDB, para
+           trocar/excluir a foto de um não apagar a do outro. Como a cópia
+           entra em estado.produtos, ela já vai no exportar/importar. */
+        var copia={id:uid(),cat:p.cat,nome:(p.nome||"Produto")+" (cópia)",
+          desc:p.desc||"",preco:p.preco||"",obs:p.obs||"",
+          img:p.img||FOTOS_PADRAO[p.id]||null,mediaId:null,ativo:!!p.ativo};
+        function concluir(){
+          estado.produtos.splice(estado.produtos.indexOf(p)+1,0,copia);
+          salvar(false);renderProdutos();renderEditProdutos();
+          toast("Produto duplicado ✓ A cópia está logo abaixo — é só mudar as características.");
+          var novo=document.querySelector('#lista-edit-produtos .prod-edit[data-id="'+copia.id+'"]');
+          if(novo){
+            novo.classList.add("recem-duplicado");
+            var suave=!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+            novo.scrollIntoView({behavior:suave?"smooth":"auto",block:"center"});
+            if(window.matchMedia&&window.matchMedia("(pointer:fine)").matches){
+              var nome=novo.querySelector('input[data-campo="nome"]');
+              if(nome){nome.focus({preventScroll:true});nome.select();}}
+            setTimeout(function(){novo.classList.remove("recem-duplicado");},2600);}}
+        if(!p.mediaId){concluir();return;}
+        idbGet(p.mediaId).then(function(blob){
+          if(blob)return guardarMidia(blob);
+          if(mediaCache[p.mediaId])
+            return fetch(mediaCache[p.mediaId]).then(function(r){return r.blob();}).then(guardarMidia);
+          return null;
+        }).then(function(mid){
+          /* Se a cópia do arquivo falhar, compartilha a foto para não perdê-la */
+          copia.mediaId=mid||p.mediaId;concluir();
+        }).catch(function(){copia.mediaId=p.mediaId;concluir();});});
       card.querySelector('[data-acao="excluir"]').addEventListener("click",function(){
         confirmar("Excluir produto?","“"+p.nome+"” sai do catálogo neste aparelho. Dá para voltar tudo com “Restaurar padrão” nos Ajustes.",function(){
           if(p.mediaId)idbDel(p.mediaId);
