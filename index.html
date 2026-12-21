@@ -326,11 +326,29 @@
   .produto-cta svg{width:19px;height:19px;transition:transform .15s ease}
   .produto:hover .produto-cta svg{transform:translateX(4px)}
   .produto-cta::after{content:"";position:absolute;inset:0;border-radius:20px}
+  /* No ZaroDigital cada serviço tem seu botão: o cartão inteiro não vira link do WhatsApp */
+  .produto.destaque .produto-cta::after{display:none}
+  .ver-pagina{
+    display:inline-flex;align-items:center;gap:7px;margin-top:11px;min-height:38px;
+    padding:7px 15px;border:1.5px solid rgba(255,178,125,.65);border-radius:999px;
+    color:#FFB27D;font-family:"Sora",sans-serif;font-weight:700;font-size:.88rem;
+    text-decoration:none;transition:background .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .ver-pagina:hover,.ver-pagina:focus-visible{background:var(--laranja);border-color:var(--laranja);color:#fff}
+  .produto li .ver-pagina svg{width:16px;height:16px;margin-top:0;stroke:currentColor}
+  /* Mesmo botão nos cartões claros (ZaroFood, ZaroAgenda, ZaroPersonalizados) */
+  .produto-botao,.passo-botao{margin-top:auto;padding-top:24px}
+  .produto-botao .ver-pagina,.passo-botao .ver-pagina{margin-top:0;min-height:44px;padding:10px 18px;font-size:.95rem}
+  .produto-botao .ver-pagina svg,.passo-botao .ver-pagina svg{width:16px;height:16px;flex:none;stroke:currentColor;transition:transform .15s ease}
+  .produto-botao .ver-pagina:hover svg,.passo-botao .ver-pagina:hover svg{transform:translateX(3px)}
+  .produto:not(.destaque) .ver-pagina,.passo .ver-pagina{border-color:rgba(217,87,13,.55);color:var(--laranja-escuro);background:#FFF7F1}
+  .produto:not(.destaque) .ver-pagina:hover,.produto:not(.destaque) .ver-pagina:focus-visible,.passo .ver-pagina:hover,.passo .ver-pagina:focus-visible{background:var(--laranja);border-color:var(--laranja);color:#fff}
   .produtos-nota{margin-top:26px;text-align:center;color:var(--texto-suave);font-size:.98rem}
 
   /* ---------- Como funciona ---------- */
   .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px;position:relative}
   .passo{
+    display:flex;flex-direction:column;
     background:#fff;border:1px solid var(--linha);border-radius:20px;padding:30px 28px;
     box-shadow:var(--sombra);position:relative;
   }
@@ -682,31 +700,31 @@
         <ul>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
-            <span><b>Sites sob medida</b> — site institucional otimizado para o Google (SEO), rápido no celular e com botão direto para o WhatsApp.</span>
+            <span><b>Sites sob medida</b> — site institucional otimizado para o Google (SEO), rápido no celular e com botão direto para o WhatsApp.<br /><a class="ver-pagina" href="https://sites.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver página de Sites sob medida">Ver página <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
-            <span><b>Aplicativos sob medida</b> — sistema ou app com a marca do seu negócio, feito para a sua rotina.</span>
+            <span><b>Aplicativos sob medida</b> — sistema ou app com a marca do seu negócio, feito para a sua rotina.<br /><a class="ver-pagina" href="https://aplicativos.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver página de Aplicativos sob medida">Ver página <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
-            <span><b>Social media</b> — imagens e vídeos profissionais para o seu Instagram gerar confiança todos os dias.</span>
+            <span><b>Social media</b> — imagens e vídeos profissionais para o seu Instagram gerar confiança todos os dias.<br /><a class="ver-pagina" href="https://socialmedia.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver página de Social media">Ver página <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
-            <span><b>Tráfego pago na Meta</b> — anúncios no Facebook e no Instagram levando o cliente direto para a conversa no WhatsApp.</span>
+            <span><b>Tráfego pago na Meta</b> — anúncios no Facebook e no Instagram levando o cliente direto para a conversa no WhatsApp.<br /><a class="ver-pagina" href="https://trafego.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver página de Tráfego pago na Meta">Ver página <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
-            <span><b>Tráfego pago no Google</b> — anúncios para aparecer quando o cliente procura o que você vende na sua cidade.</span>
+            <span><b>Tráfego pago no Google</b> — anúncios para aparecer quando o cliente procura o que você vende na sua cidade.<br /><a class="ver-pagina" href="https://googleads.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver página de Tráfego pago no Google">Ver página <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
-            <span><b>Google Meu Negócio</b> — correção e otimização do perfil da empresa para aparecer na busca e no mapa da sua cidade.</span>
+            <span><b>Google Meu Negócio</b> — correção e otimização do perfil da empresa para aparecer na busca e no mapa da sua cidade.<br /><a class="ver-pagina" href="https://google.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver página de Google Meu Negócio">Ver página <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
-            <span><b>Redes sociais</b> — gestão das suas redes para o perfil ficar ativo, profissional e pronto para receber o cliente.</span>
+            <span><b>Redes sociais</b> — gestão das suas redes para o perfil ficar ativo, profissional e pronto para receber o cliente.<br /><a class="ver-pagina" href="https://redes.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver página de Redes sociais">Ver página <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></span>
           </li>
         </ul>
         <a class="produto-cta" href="https://wa.me/5516994154466?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Zaro%20Sistemas%20e%20quero%20saber%20mais%20sobre%20o%20ZaroDigital." target="_blank" rel="noopener" aria-label="Pedir informações sobre o ZaroDigital no WhatsApp">
@@ -744,10 +762,12 @@
             <span>Você monta sozinho ou a gente monta para você</span>
           </li>
         </ul>
-        <a class="produto-cta" href="https://cardapio.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Conhecer o ZaroFood, cardápio digital da Zaro Sistemas">
-          Conhecer o ZaroFood
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
+        <div class="produto-botao">
+          <a class="ver-pagina" href="https://cardapio.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver cardápio digital do ZaroFood">
+            Ver cardápio digital
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
       </article>
 
       <!-- ZaroAgenda: produto independente -->
@@ -779,10 +799,12 @@
             <span>Menos falta e menos horário vago na semana</span>
           </li>
         </ul>
-        <a class="produto-cta" href="https://wa.me/5516994154466?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Zaro%20Sistemas%20e%20quero%20saber%20mais%20sobre%20o%20ZaroAgenda." target="_blank" rel="noopener" aria-label="Pedir informações sobre o ZaroAgenda no WhatsApp">
-          Quero o ZaroAgenda
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
+        <div class="produto-botao">
+          <a class="ver-pagina" href="https://agenda.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Conhecer o ZaroAgenda, agenda digital da Zaro Sistemas">
+            Conhecer o ZaroAgenda
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
       </article>
 
       <!-- ZaroPersonalizados: gráfica e personalizados -->
@@ -822,10 +844,12 @@
             <span><b>Impressos da gráfica</b> — materiais impressos e personalizados para o seu negócio</span>
           </li>
         </ul>
-        <a class="produto-cta" href="https://personalizados.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver produtos do ZaroPersonalizados">
-          Ver produtos
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
+        <div class="produto-botao">
+          <a class="ver-pagina" href="https://personalizados.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver produtos do ZaroPersonalizados">
+            Ver produtos
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
       </article>
     </div>
 
@@ -854,6 +878,12 @@
         </div>
         <h3>O Google descobre você</h3>
         <p>Perfil da empresa corrigido e otimizado no Google Meu Negócio e site otimizado para busca (SEO): quando o cliente procura o que você vende na sua cidade, você aparece.</p>
+        <div class="passo-botao">
+          <a class="ver-pagina" href="https://google.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver página de Google Meu Negócio">
+            Ver Google Meu Negócio
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
       </article>
 
       <article class="passo revelar">
@@ -864,6 +894,12 @@
         </div>
         <h3>O Instagram gera confiança</h3>
         <p>Imagens e vídeos profissionais e anúncio certo para a sua região: o cliente vê seu trabalho, entende que você é sério e para de comparar só pelo preço.</p>
+        <div class="passo-botao">
+          <a class="ver-pagina" href="https://socialmedia.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver página de Social media">
+            Ver Social media
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
       </article>
 
       <article class="passo revelar">
@@ -873,6 +909,12 @@
         </div>
         <h3>O site chama no WhatsApp</h3>
         <p>Site, cardápio digital ou agenda online com botão direto para a conversa: o cliente chega no seu WhatsApp já sabendo o que quer. Você só atende e fecha.</p>
+        <div class="passo-botao">
+          <a class="ver-pagina" href="https://sites.zarosistemas.com.br" target="_blank" rel="noopener" aria-label="Ver página de Sites sob medida">
+            Ver Sites sob medida
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
       </article>
     </div>
 
